@@ -94,9 +94,9 @@ This document records the important technical and product decisions made while d
 
 ### 3.6 Store the actual application submission date in `applied_at`
 
-**Decision:** `applied_at` is a required DATE supplied by the user. It records when the user actually submitted the job application, rather than when the record was created in the tracker.
+**Decision:** `applied_at` is an optional, nullable DATE supplied by the user. It records when the user actually submitted the job application, rather than when the record was created in the tracker. The system never fills it in automatically.
 
-**Reason:** The user may enter an application into the tracker after applying. The date should represent the actual application date, not the date the tracker record was created.
+**Reason:** The user may enter an application into the tracker after applying. The date should represent the actual application date, not the date the tracker record was created. It is nullable because the user may not remember when they applied, and a missing date should not prevent them from tracking the application. Defaulting to the current date was rejected because it would silently store an incorrect date that cannot be distinguished from a real one.
 
 ### 3.7 Track the last status change with `status_updated_at`
 
@@ -153,7 +153,7 @@ This document records the important technical and product decisions made while d
 
 ### 4.5 PATCH null behavior follows column nullability
 
-**Decision:** Sending `null` for `company_name`, `position`, `status`, or `applied_at` returns `422 Unprocessable Entity`. Sending `null` for `employment_type` or `work_mode` is allowed and clears that optional value.
+**Decision:** Sending `null` for `company_name`, `position`, or `status` returns `422 Unprocessable Entity`. Sending `null` for `employment_type`, `work_mode`, or `applied_at` is allowed and clears that optional value.
 
 **Reason:** Required, non-nullable fields must retain valid values. Nullable fields can be cleared intentionally.
 

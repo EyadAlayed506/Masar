@@ -108,7 +108,7 @@ The V1 database has two tables: `users` and `applications`.
 | `work_mode` | PostgreSQL ENUM (`work_mode_enum`) | Yes | None | Records whether the job is onsite, remote, or hybrid, helping the user remember the work arrangement. |
 | `status` | PostgreSQL ENUM (`application_status`) | No | `applied` | Records the application's current known stage. The database restricts this field to the allowed values listed in Section 3.1. |
 | `user_id` | Integer, foreign key to `users.id` | No | None | Links each application to its owner so users can retrieve and manage only their own applications. |
-| `applied_at` | Date | No | None; entered by the user | Records the date the user actually submitted the job application. The user provides this date; it is not generated automatically by the system. |
+| `applied_at` | Date | Yes | None; entered by the user | Records the date the user actually submitted the job application. The user provides this date; it is not generated automatically by the system. Nullable because the user may not remember when they applied. |
 | `status_updated_at` | DateTime with time zone | No | Current timestamp (UTC) | Records when the application's status was last changed. |
 
 **Constraints and notes:**
@@ -117,7 +117,7 @@ The V1 database has two tables: `users` and `applications`.
 - `user_id` references `users.id`; add an index on `user_id` because application-list queries are performed for a specific user.
 - Use `ON DELETE CASCADE`: if a user account is deleted, that user's application records are deleted as well.
 - Validate `company_name` and `position` with Pydantic: trim leading and trailing whitespace, then require at least one character. Whitespace-only values are invalid.
-- `employment_type` and `work_mode` may be omitted or set to `null`.
+- `employment_type`, `work_mode`, and `applied_at` may be omitted or set to `null`.
 - `status` defaults to `applied` when it is omitted during creation.
 - `status_updated_at` is set when an application is created. On update, it changes only when the new status differs from the current status. Submitting the same status again must not reset the timestamp.
 - Store timezone-aware timestamps in UTC.
@@ -131,7 +131,7 @@ All application endpoints require authentication. Registration and login do not 
 |---|---|---|---|---|---|
 | POST | `/auth/register` | No | Required: `full_name`, `email`, `password` (minimum 8 characters) | `201 Created` | `409` (email already registered), `422` (invalid input) |
 | POST | `/auth/login` | No | OAuth2 form data: `username` (user's email) and `password` | `200 OK` | `401` (incorrect credentials), `422` (invalid input) |
-| POST | `/applications` | Yes | Required: `company_name`, `position`, `applied_at`. Optional: `employment_type`, `work_mode`, `status` (defaults to `applied`) | `201 Created` | `401` (missing or invalid token), `422` (invalid input) |
+| POST | `/applications` | Yes | Required: `company_name`, `position`. Optional: `applied_at`, `employment_type`, `work_mode`, `status` (defaults to `applied`) | `201 Created` | `401` (missing or invalid token), `422` (invalid input) |
 | GET | `/applications` | Yes | Optional query parameters: `status`, `company` | `200 OK` | `401` (missing or invalid token), `422` (invalid query parameter) |
 | GET | `/applications/{application_id}` | Yes | Path parameter: `application_id` | `200 OK` | `401` (missing or invalid token), `404` (application not found or belongs to another user) |
 | PATCH | `/applications/{application_id}` | Yes | Optional fields to update: `company_name`, `position`, `employment_type`, `work_mode`, `status`, `applied_at` | `200 OK` | `401` (missing or invalid token), `404` (application not found or belongs to another user), `422` (invalid input) |
@@ -144,8 +144,8 @@ All application endpoints require authentication. Registration and login do not 
 - This ordering puts applications with the most recently updated status first. The `id` provides a consistent order when two applications have the same `status_updated_at` timestamp.
 - Login uses FastAPI's OAuth2 password form. The form field is named `username`, but its value is the user's email address.
 - A successful login returns an access token with `access_token` and `token_type` fields.
-- For `PATCH /applications/{application_id}`, the API returns `422 Unprocessable Entity` if the body is empty (`{}`) or sets `company_name`, `position`, `status`, or `applied_at` to `null`, because there is nothing to update or those fields are non-nullable.
-- For `PATCH /applications/{application_id}`, `employment_type` and `work_mode` may be set to `null` to clear their values because those fields are nullable.
+- For `PATCH /applications/{application_id}`, the API returns `422 Unprocessable Entity` if the body is empty (`{}`) or sets `company_name`, `position`, or `status` to `null`, because there is nothing to update or those fields are non-nullable.
+- For `PATCH /applications/{application_id}`, `employment_type`, `work_mode`, and `applied_at` may be set to `null` to clear their values because those fields are nullable.
 - `DELETE` returns no response body (`204 No Content`).
 
 
@@ -182,7 +182,7 @@ These rules are mandatory for all V1 endpoints, database operations, and tests.
 - Submitting the same status again must not change `status_updated_at`.
 - A new application must default to `applied` when no status is provided.
 - Application status, employment type, and work mode must accept only their defined enum values.
-- `employment_type` and `work_mode` may be `null`.
+- `employment_type`, `work_mode`, and `applied_at` may be `null`.
 
 ### 6.4 Testing
 
