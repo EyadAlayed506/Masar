@@ -9,6 +9,7 @@ A backend API for tracking job and internship applications: register, log in, an
 - [SCOPE.md](SCOPE.md): what V1 does and doesn't do
 - [ARCHITECTURE.md](ARCHITECTURE.md): how it's built
 - [DECISIONS.md](DECISIONS.md): why it's built this way
+- [ROADMAP.md](ROADMAP.md): day-by-day plan to finish V1
 
 ## Tech stack
 

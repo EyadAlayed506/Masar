@@ -3,6 +3,7 @@ services:
   api:
     build: .
     container_name: job_tracker_api
+    env_file: .env
     ports:
       - "8000:8000"
     depends_on:
@@ -11,12 +12,9 @@ services:
   postgres:
     image: postgres:16
     container_name: job_tracker_db
-    environment:
-      POSTGRES_DB: job_tracker
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: password
+    env_file: .env
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
 

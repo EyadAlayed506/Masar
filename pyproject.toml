@@ -6,10 +6,13 @@ readme = "README.md"
 authors = [
     { name = "Eyad alayed", email = "eyadalayed1@gmail.com" }
 ]
-requires-python = ">=3.13"
+requires-python = ">=3.12"
 dependencies = [
     "fastapi[all]>=0.165.0",
+    "psycopg[binary]>=3.3.9",
+    "pydantic-settings>=2.16.3",
     "sqlmodel>=0.0.50",
+    "uvicorn[standard]>=0.30.0",
 ]
 
 [project.scripts]
