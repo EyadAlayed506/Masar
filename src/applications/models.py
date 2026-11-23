@@ -18,9 +18,9 @@ class Application(SQLModel,table=True):
     ondelete="CASCADE",
     index=True
 )
-    applied_at:Annotated[datetime | None, Field(default=None,nullable=False)]
+    applied_at:Annotated[datetime | None, Field(default=None,nullable=True)]
     status_updated_at:Annotated[datetime, Field(
             default_factory=lambda: datetime.now(timezone.utc),
-            nullable=True
+            nullable=False
         )]
 

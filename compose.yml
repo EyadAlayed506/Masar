@@ -4,6 +4,10 @@ services:
     build: .
     container_name: job_tracker_api
     env_file: .env
+    environment:
+      # Inside Docker, reach Postgres by service name on its internal port.
+      # This overrides the localhost:5433 URL in .env, which is for the host machine.
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
     ports:
       - "8000:8000"
     depends_on:
