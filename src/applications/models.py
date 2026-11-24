@@ -1,4 +1,4 @@
-from sqlmodel import Field, Session, SQLModel, create_engine, select
+from sqlmodel import Field, SQLModel
 from typing import Annotated
 from .enums import EmploymentTypeEnum, WorkModeEnum, ApplicationStatusEnum
 from datetime import datetime,timezone
