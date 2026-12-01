@@ -11,7 +11,9 @@ from src.applications import models as app_models   # noqa: F401
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
 config = context.config
-config.set_main_option("sqlalchemy.url", settings.database_url)
+# Tests pass their own URL via config.attributes; otherwise use the dev database.
+url = config.attributes.get("sqlalchemy.url", settings.database_url)
+config.set_main_option("sqlalchemy.url", url)
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
