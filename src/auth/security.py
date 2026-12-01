@@ -9,7 +9,7 @@ from src.config import settings
 SECRET_KEY = settings.secret_key
 ALGORITHM = "HS256"
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
 password_hash = PasswordHash.recommended()
 
 

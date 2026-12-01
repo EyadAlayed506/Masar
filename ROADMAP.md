@@ -99,42 +99,42 @@ A daily plan to finish V1 as defined in [SCOPE.md](SCOPE.md). Tick each box when
 
 ## Day 8: Get, update and delete applications
 
-**Goal:** finish the CRUD endpoints.
+  **Goal:** finish the CRUD endpoints.
 
-- [ ] `GET /applications/{id}` returns `404` if the application is missing or belongs to another user.
-- [ ] `ApplicationUpdate` schema for `PATCH`:
-  - an empty body `{}` returns `422`
-  - `company_name`, `position` or `status` set to `null` returns `422`
-  - `employment_type`, `work_mode` and `applied_at` can be set to `null`
-- [ ] `PATCH /applications/{id}` only changes the fields that were sent, and updates `status_updated_at` when `status` changes.
-- [ ] `DELETE /applications/{id}` returns `204` with no body.
+  - [ ] `GET /applications/{id}` returns `404` if the application is missing or belongs to another user.
+  - [ ] `ApplicationUpdate` schema for `PATCH`:
+    - an empty body `{}` returns `422`
+    - `company_name`, `position` or `status` set to `null` returns `422`
+    - `employment_type`, `work_mode` and `applied_at` can be set to `null`
+  - [ ] `PATCH /applications/{id}` only changes the fields that were sent, and updates `status_updated_at` when `status` changes.
+  - [ ] `DELETE /applications/{id}` returns `204` with no body.
 
-**Done when:** every endpoint in SCOPE.md §5 works in Swagger.
+  **Done when:** every endpoint in SCOPE.md §5 works in Swagger.
 
-## Day 9: Application tests
+  ## Day 9: Application tests
 
-**Goal:** prove the rules in SCOPE.md §6.
+  **Goal:** prove the rules in SCOPE.md §6.
 
-- [ ] `tests/test_applications.py`:
-  - create (`201`) and the default status
-  - requests without a token get `401`
-  - list filters and sort order
-  - another user's application returns `404` (for get, patch and delete)
-  - the PATCH empty-body and `null` rules
-  - delete returns `204`, then the application is gone
-  - deleting a user also deletes their applications
+  - [ ] `tests/test_applications.py`:
+    - create (`201`) and the default status
+    - requests without a token get `401`
+    - list filters and sort order
+    - another user's application returns `404` (for get, patch and delete)
+    - the PATCH empty-body and `null` rules
+    - delete returns `204`, then the application is gone
+    - deleting a user also deletes their applications
 
-**Done when:** all tests pass with `pytest`.
+  **Done when:** all tests pass with `pytest`.
 
-## Day 10: Docs, cleanup and final check
+  ## Day 10: Docs, cleanup and final check
 
-**Goal:** the project is ready to show.
+  **Goal:** the project is ready to show.
 
-- [ ] Fill in the `_TODO_` sections of `README.md`: running locally, running tests, API overview.
-- [ ] Check that `.env` is not in Git and `.env.example` is.
-- [ ] Remove unused imports and dead code.
-- [ ] Settle the open question in DECISIONS.md §7 (response body schemas).
-- [ ] Final run: `docker compose down -v`, then `docker compose up --build`, register, log in, use every endpoint, and run `pytest`.
-- [ ] Merge your branch into `main`.
+  - [ ] Fill in the `_TODO_` sections of `README.md`: running locally, running tests, API overview.
+  - [ ] Check that `.env` is not in Git and `.env.example` is.
+  - [ ] Remove unused imports and dead code.
+  - [ ] Settle the open question in DECISIONS.md §7 (response body schemas).
+  - [ ] Final run: `docker compose down -v`, then `docker compose up --build`, register, log in, use every endpoint, and run `pytest`.
+  - [ ] Merge your branch into `main`.
 
 **Done when:** a fresh clone runs with only `.env.example` copied to `.env` and `docker compose up --build`.

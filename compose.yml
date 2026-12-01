@@ -8,6 +8,14 @@ services:
       # Inside Docker, reach Postgres by service name on its internal port.
       # This overrides the localhost:5433 URL in .env, which is for the host machine.
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      # Docker Desktop on Windows doesn't forward file-change events into the
+      # container, so uvicorn's --reload has to poll for changes instead.
+      WATCHFILES_FORCE_POLLING: "true"
+    # Mount the live code over the copy baked into the image, so edits on the
+    # host are picked up by --reload without rebuilding.
+    volumes:
+      - ./src:/app/src
+      - ./migrations:/app/migrations
     ports:
       - "8000:8000"
     depends_on:

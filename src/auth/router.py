@@ -1,8 +1,9 @@
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.security import OAuth2PasswordRequestForm
 from sqlmodel import select
 from . import schemas
 from ..database import SessionDep
-from .security import get_password_hash
+from .security import create_access_token, get_password_hash, verify_password
 from .models import User
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -30,3 +31,23 @@ def user_register(user:schemas.UserCreate,session:SessionDep):
     session.commit()
     session.refresh(new_user)
     return new_user
+
+
+
+@router.post("/login",response_model=schemas.Token)
+def user_login(session:SessionDep,
+                user_credintials:OAuth2PasswordRequestForm =Depends()):
+    user_email=user_credintials.username.lower().strip()
+    user=session.query(User).filter(User.email==user_email).first()
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=f"Invalid Credentials",
+        )
+    if not verify_password(user_credintials.password,user.hashed_password):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=f"Invalid Credentials",
+        )
+    access_token = create_access_token(data={"user_id": user.id})
+    return { "access_token": access_token, "token_type": "bearer" }
