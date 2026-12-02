@@ -28,9 +28,9 @@ def test_register_success(client):
 
 
 def test_register_duplicate_email(client):
-    register(client)
+    register(client) #first register
 
-    response = register(client)
+    response = register(client) #second resgiser
 
     assert response.status_code == 409
 
