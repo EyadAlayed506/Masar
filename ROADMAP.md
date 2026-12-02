@@ -6,10 +6,10 @@ A daily plan to finish V1 as defined in [SCOPE.md](SCOPE.md). Tick each box when
 |---|---|---|
 | 1 | Models and enums | ✅ Done |
 | 2 | Docker and database connection | ✅ Done |
-| 3 | Alembic migrations and cleanup | ⬜ |
-| 4 | Auth schemas and security helpers | ⬜ |
-| 5 | Register and login endpoints | ⬜ |
-| 6 | Current-user dependency and test setup | ⬜ |
+| 3 | Alembic migrations and cleanup | ✅ Done |
+| 4 | Auth schemas and security helpers | ✅ Done |
+| 5 | Register and login endpoints | ✅ Done |
+| 6 | Current-user dependency and test setup | ✅ Done |
 | 7 | Create and list applications | ⬜ |
 | 8 | Get, update and delete applications | ⬜ |
 | 9 | Application tests | ⬜ |
@@ -31,55 +31,55 @@ A daily plan to finish V1 as defined in [SCOPE.md](SCOPE.md). Tick each box when
 - [x] Engine and session dependency (`src/database.py`)
 - [x] `/health` endpoint responds
 
-## Day 3: Alembic migrations and cleanup
+## Day 3: Alembic migrations and cleanup ✅
 
 **Goal:** the tables are created by migrations when the container starts.
 
-- [ ] Fix the unfinished `def user_register()` in `src/auth/router.py`. Right now it's a syntax error.
-- [ ] Remove unused imports from `src/auth/models.py`.
-- [ ] Make timestamps timezone-aware with `sa_type=DateTime(timezone=True)`.
-- [ ] Add `alembic` to `requirements.txt` and run `alembic init alembic`.
-- [ ] In `alembic/env.py`: read the URL from `settings`, import both models, and set `target_metadata = SQLModel.metadata`.
-- [ ] Run `alembic revision --autogenerate -m "create users and applications"`. Check the generated file for the enum types and `ON DELETE CASCADE`.
-- [ ] Change the Dockerfile `CMD` to run `alembic upgrade head` first and then start uvicorn (ARCHITECTURE.md §5.4).
-- [ ] Remove `create_tables()` from `src/database.py`.
-- [ ] Restore `.env.example` with placeholder values (DECISIONS.md §6.2).
+- [x] Fix the unfinished `def user_register()` in `src/auth/router.py`. Right now it's a syntax error.
+- [x] Remove unused imports from `src/auth/models.py`.
+- [x] Make timestamps timezone-aware with `sa_type=DateTime(timezone=True)`.
+- [x] Add `alembic` to `requirements.txt` and run `alembic init alembic`.
+- [x] In `alembic/env.py`: read the URL from `settings`, import both models, and set `target_metadata = SQLModel.metadata`.
+- [x] Run `alembic revision --autogenerate -m "create users and applications"`. Check the generated file for the enum types and `ON DELETE CASCADE`.
+- [x] Change the Dockerfile `CMD` to run `alembic upgrade head` first and then start uvicorn (ARCHITECTURE.md §5.4).
+- [x] Remove `create_tables()` from `src/database.py`.
+- [x] Restore `.env.example` with placeholder values (DECISIONS.md §6.2).
 
 **Done when:** `docker compose up --build` starts cleanly and both tables appear in Postgres.
 
-## Day 4: Auth schemas and security helpers
+## Day 4: Auth schemas and security helpers ✅
 
 **Goal:** all the building blocks for auth, with no endpoints yet.
 
-- [ ] `src/auth/schemas.py`:
+- [x] `src/auth/schemas.py`:
   - `UserCreate`: `full_name`, `email`, `password` (at least 8 characters)
   - `UserRead`: `id`, `full_name`, `email`, `created_at` (never the password)
   - `Token`: `access_token`, `token_type`
-- [ ] `src/auth/security.py`:
+- [x] `src/auth/security.py`:
   - `hash_password()` and `verify_password()`
   - `create_access_token()` with an expiry from `ACCESS_TOKEN_EXPIRE_MINUTES`
   - `decode_access_token()`
 
 **Done when:** you can hash and verify a password and create and decode a token in a Python shell.
 
-## Day 5: Register and login endpoints
+## Day 5: Register and login endpoints ✅
 
 **Goal:** a user can sign up and get a token.
 
-- [ ] `POST /auth/register` returns `201` with `UserRead`, or `409` if the email already exists.
-- [ ] `POST /auth/login` uses `OAuth2PasswordRequestForm` and returns `200` with `Token`, or `401` for wrong credentials.
-- [ ] Add the auth router in `src/main.py` with `include_router`.
+- [x] `POST /auth/register` returns `201` with `UserRead`, or `409` if the email already exists.
+- [x] `POST /auth/login` uses `OAuth2PasswordRequestForm` and returns `200` with `Token`, or `401` for wrong credentials.
+- [x] Add the auth router in `src/main.py` with `include_router`.
 
 **Done when:** you can register and log in from the Swagger UI at `http://localhost:8000/docs`.
 
-## Day 6: Current-user dependency and test setup
+## Day 6: Current-user dependency and test setup ✅
 
 **Goal:** protected routes work, and tests run against a separate database.
 
-- [ ] `get_current_user` in `src/dependencies.py` returns `401` for a missing, invalid or expired token.
-- [ ] Add a `CurrentUserDep` type alias.
-- [ ] `tests/conftest.py`: a test database (`TEST_DATABASE_URL`), a session override and a `TestClient` fixture.
-- [ ] `tests/test_auth.py`: register success, duplicate email (`409`), short password (`422`), login success, wrong password (`401`).
+- [x] `get_current_user` in `src/dependencies.py` returns `401` for a missing, invalid or expired token.
+- [x] Add a `CurrentUserDep` type alias.
+- [x] `tests/conftest.py`: a test database (`TEST_DATABASE_URL`), a session override and a `TestClient` fixture.
+- [x] `tests/test_auth.py`: register success, duplicate email (`409`), short password (`422`), login success, wrong password (`401`).
 
 **Done when:** `pytest` passes for every auth test.
 
@@ -93,7 +93,7 @@ A daily plan to finish V1 as defined in [SCOPE.md](SCOPE.md). Tick each box when
   - only returns the current user's applications
   - takes optional `status` and `company` filters
   - sorts by `status_updated_at` descending, then by `id` descending
-- [ ] Add the applications router in `src/main.py`.
+- [x] Add the applications router in `src/main.py`.
 
 **Done when:** you can create applications in Swagger and list them with the filters.
 
