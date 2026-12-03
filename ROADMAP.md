@@ -87,9 +87,9 @@ A daily plan to finish V1 as defined in [SCOPE.md](SCOPE.md). Tick each box when
 
 **Goal:** the first two application endpoints.
 
-- [ ] `src/applications/schemas.py`: `ApplicationCreate`, `ApplicationRead`.
-- [ ] `POST /applications` returns `201`. It links the application to the current user, defaults `status` to `applied`, and sets `status_updated_at`.
-- [ ] `GET /applications`:
+- [x] `src/applications/schemas.py`: `ApplicationCreate`, `ApplicationRead`.
+- [x] `POST /applications` returns `201`. It links the application to the current user, defaults `status` to `applied`, and sets `status_updated_at`.
+- [x] `GET /applications`:
   - only returns the current user's applications
   - takes optional `status` and `company` filters
   - sorts by `status_updated_at` descending, then by `id` descending
