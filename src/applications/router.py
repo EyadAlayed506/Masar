@@ -1,5 +1,7 @@
-from .schemas import ApplicationRead,ApplicationCreate
-from fastapi import APIRouter
+from datetime import datetime, timezone
+
+from .schemas import ApplicationRead,ApplicationCreate,ApplicationUpdate
+from fastapi import APIRouter, HTTPException, status
 from sqlmodel import select
 
 from .enums import ApplicationStatusEnum
@@ -54,3 +56,74 @@ def get_applications(session:SessionDep,
 
     query = query.order_by(Application.status_updated_at.desc(), Application.id.desc())
     return session.exec(query).all()
+
+
+#- [ ] `GET /applications/{id}` returns `404` if the 
+# application is missing or belongs to another user.
+
+@router.get("/{application_id}", status_code=200, response_model=ApplicationRead)
+def get_application(session:SessionDep,
+                     current_user:CurrentUserDep,
+                     application_id:int):
+    query = select(Application).where(
+        Application.id == application_id,
+        Application.user_id == current_user.id,
+    )
+    application = session.exec(query).first()
+    if application is None:
+        raise HTTPException(status_code=404, detail="Application not found")
+    return application
+
+
+
+#  - [ ] `ApplicationUpdate` schema for `PATCH`:
+#     - an empty body `{}` returns `422`
+#     - `company_name`, `position` or `status` set to `null` returns `422`
+#     - `employment_type`, `work_mode` and `applied_at` can be set to `null`
+#   - [ ] `PATCH /applications/{id}` only changes the fields that were sent, and updates 
+
+@router.patch("/{application_id}",response_model=ApplicationRead,status_code=200)
+def patch_application(application_id:int,updated_application:ApplicationUpdate,
+                      session:SessionDep,current_user:CurrentUserDep):
+    query = select(Application).where(
+        Application.id == application_id,
+        Application.user_id == current_user.id,
+    )
+    application = session.exec(query).first()
+    if application is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Application not found",
+        )
+    data = updated_application.model_dump(exclude_unset=True)
+    if "status" in data and data["status"] != application.status:
+        application.status_updated_at = datetime.now(timezone.utc)
+    for field, value in data.items():
+        setattr(application, field, value)
+
+    session.add(application)
+    session.commit()
+    session.refresh(application)
+
+    return application
+
+
+#- [ ] `DELETE /applications/{id}` returns `204` with no body.
+@router.delete("/{application_id}",status_code=204)
+def delete_application(application_id:int,
+                      session:SessionDep,current_user:CurrentUserDep):
+
+    query=select(Application).where(Application.user_id==current_user.id,
+                                    Application.id==application_id)
+    application=session.exec(query).first()
+    if application is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Application not found",
+        )
+    session.delete(application)   # mark it for deletion
+    session.commit()              # this is when the DELETE actually runs in Postgres
+    
+
+
+

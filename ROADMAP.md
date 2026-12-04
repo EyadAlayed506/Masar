@@ -10,10 +10,10 @@ A daily plan to finish V1 as defined in [SCOPE.md](SCOPE.md). Tick each box when
 | 4 | Auth schemas and security helpers | ✅ Done |
 | 5 | Register and login endpoints | ✅ Done |
 | 6 | Current-user dependency and test setup | ✅ Done |
-| 7 | Create and list applications | ⬜ |
-| 8 | Get, update and delete applications | ⬜ |
-| 9 | Application tests | ⬜ |
-| 10 | Docs, cleanup and final check | ⬜ |
+| 7 | Create and list applications | ✅ Done |
+| 8 | Get, update and delete applications | ✅ Done |
+| 9 | Application tests | ✅ Done |
+| 10 | Docs, cleanup and final check | 🟡 Merge the PR into `main` |
 
 ---
 
@@ -83,7 +83,7 @@ A daily plan to finish V1 as defined in [SCOPE.md](SCOPE.md). Tick each box when
 
 **Done when:** `pytest` passes for every auth test.
 
-## Day 7: Create and list applications
+## Day 7: Create and list applications ✅
 
 **Goal:** the first two application endpoints.
 
@@ -97,25 +97,25 @@ A daily plan to finish V1 as defined in [SCOPE.md](SCOPE.md). Tick each box when
 
 **Done when:** you can create applications in Swagger and list them with the filters.
 
-## Day 8: Get, update and delete applications
+## Day 8: Get, update and delete applications ✅
 
   **Goal:** finish the CRUD endpoints.
 
-  - [ ] `GET /applications/{id}` returns `404` if the application is missing or belongs to another user.
-  - [ ] `ApplicationUpdate` schema for `PATCH`:
+  - [x] `GET /applications/{id}` returns `404` if the application is missing or belongs to another user.
+  - [x] `ApplicationUpdate` schema for `PATCH`:
     - an empty body `{}` returns `422`
     - `company_name`, `position` or `status` set to `null` returns `422`
     - `employment_type`, `work_mode` and `applied_at` can be set to `null`
-  - [ ] `PATCH /applications/{id}` only changes the fields that were sent, and updates `status_updated_at` when `status` changes.
-  - [ ] `DELETE /applications/{id}` returns `204` with no body.
+  - [x] `PATCH /applications/{id}` only changes the fields that were sent, and updates `status_updated_at` when `status` changes.
+  - [x] `DELETE /applications/{id}` returns `204` with no body.
 
   **Done when:** every endpoint in SCOPE.md §5 works in Swagger.
 
-  ## Day 9: Application tests
+  ## Day 9: Application tests ✅
 
   **Goal:** prove the rules in SCOPE.md §6.
 
-  - [ ] `tests/test_applications.py`:
+  - [x] `tests/test_applications.py`:
     - create (`201`) and the default status
     - requests without a token get `401`
     - list filters and sort order
@@ -130,11 +130,11 @@ A daily plan to finish V1 as defined in [SCOPE.md](SCOPE.md). Tick each box when
 
   **Goal:** the project is ready to show.
 
-  - [ ] Fill in the `_TODO_` sections of `README.md`: running locally, running tests, API overview.
-  - [ ] Check that `.env` is not in Git and `.env.example` is.
-  - [ ] Remove unused imports and dead code.
-  - [ ] Settle the open question in DECISIONS.md §7 (response body schemas).
-  - [ ] Final run: `docker compose down -v`, then `docker compose up --build`, register, log in, use every endpoint, and run `pytest`.
+  - [x] Fill in the `_TODO_` sections of `README.md`: running locally, running tests, API overview.
+  - [x] Check that `.env` is not in Git and `.env.example` is.
+  - [x] Remove unused imports and dead code.
+  - [x] Settle the open question in DECISIONS.md §7 (response body schemas).
+  - [x] Final run: `docker compose down -v`, then `docker compose up --build`, register, log in, use every endpoint, and run `pytest`.
   - [ ] Merge your branch into `main`.
 
 **Done when:** a fresh clone runs with only `.env.example` copied to `.env` and `docker compose up --build`.

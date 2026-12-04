@@ -19,7 +19,10 @@ services:
     ports:
       - "8000:8000"
     depends_on:
-      - postgres
+      # Wait until Postgres accepts connections, not just until its container starts.
+      # Otherwise `alembic upgrade head` fails on a fresh database.
+      postgres:
+        condition: service_healthy
 
   postgres:
     image: postgres:16
@@ -27,6 +30,11 @@ services:
     env_file: .env
     ports:
       - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
     volumes:
       - postgres_data:/var/lib/postgresql/data
 

@@ -1,5 +1,4 @@
 from pydantic import BaseModel, Field,EmailStr
-from typing import Annotated
 from datetime import datetime
 
 class UserCreate(BaseModel):

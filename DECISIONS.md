@@ -214,10 +214,16 @@ ORDER BY status_updated_at DESC, id DESC
 
 **Reason:** The record explains why choices were made, reduces repeated reconsideration, and helps keep future implementation changes consistent.
 
-## 7. Remaining Open Question
+## 7. Response body schemas (resolved)
 
-### Response body schemas
+**Decision:** Success responses use dedicated response schemas, separate from the table models:
 
-**Open question:** The exact success response body shape for each endpoint has not yet been finalized.
+| Endpoint | Response body |
+|---|---|
+| `POST /auth/register` | `UserOutput`: `id`, `full_name`, `email`, `created_at` |
+| `POST /auth/login` | `Token`: `access_token`, `token_type` |
+| `POST /applications`, `GET /applications/{id}`, `PATCH /applications/{id}` | `ApplicationRead`: `id`, `company_name`, `position`, `employment_type`, `work_mode`, `status`, `applied_at`, `status_updated_at` |
+| `GET /applications` | a list of `ApplicationRead` |
+| `DELETE /applications/{id}` | no body (`204 No Content`) |
 
-**To decide:** Define the response fields for registration, application creation, application list, retrieving one application, and updating an application before implementing the corresponding response schemas. The login response is already defined as `access_token` and `token_type`. The DELETE endpoint returns no body because it uses `204 No Content`.
+**Why:** Response schemas control exactly what leaves the API. `hashed_password` can never appear in a response, and `user_id` is left out of `ApplicationRead` because the owner is always the current user. Update and create return the same `ApplicationRead` shape so a client handles one application format everywhere.
