@@ -42,13 +42,13 @@ def user_login(session:SessionDep,
     user=session.query(User).filter(User.email==user_email).first()
     if not user:
         raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail=f"Invalid Credentials",
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid Credentials",
         )
     if not verify_password(user_credintials.password,user.hashed_password):
         raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail=f"Invalid Credentials",
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid Credentials",
         )
     access_token = create_access_token(data={"user_id": user.id})
     return { "access_token": access_token, "token_type": "bearer" }
