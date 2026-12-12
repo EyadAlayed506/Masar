@@ -1,0 +1,9 @@
+# Keep host-built artifacts out of the build context; the image builds its own.
+frontend/node_modules
+frontend/dist
+frontend/tsconfig.tsbuildinfo
+.venv
+.git
+.env
+__pycache__
+*.pyc

@@ -1,0 +1,5 @@
+.test-account
+node_modules
+dist
+*.local
+*.tsbuildinfo

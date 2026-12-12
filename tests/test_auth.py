@@ -41,6 +41,25 @@ def test_register_short_password(client):
     assert response.status_code == 422
 
 
+def test_register_whitespace_only_full_name(client):
+    response = register(client, full_name="   ")
+
+    assert response.status_code == 422
+
+
+def test_register_strips_full_name(client):
+    response = register(client, full_name="  Test User  ")
+
+    assert response.status_code == 201
+    assert response.json()["full_name"] == "Test User"
+
+
+def test_register_password_edge_spaces_kept(client):
+    register(client, password="  password123  ")
+
+    assert login(client, password="  password123  ").status_code == 200
+
+
 def test_login_success(client):
     register(client)
 
