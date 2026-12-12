@@ -50,7 +50,7 @@ Statuses represent the progress of an application that the user knows about. In 
 | `rejected` | The user has received a rejection. | Yes |
 | `withdrawn` | The user has voluntarily withdrawn the application. | Yes |
 
-The `status` column uses a PostgreSQL ENUM named `application_status`. PostgreSQL enforces that only the lowercase values listed above can be stored.
+The `status` column uses a PostgreSQL ENUM named `applicationstatusenum`. The API accepts only the lowercase values listed above; the database type stores the matching uppercase enum member names (`APPLIED`, `ASSESSMENT`, ...) and rejects anything else.
 
 **Default:** A newly created application has the status `applied` if the user does not provide a status. The user may provide another valid status when creating the application.
 
@@ -58,17 +58,17 @@ The `status` column uses a PostgreSQL ENUM named `application_status`. PostgreSQ
 
 ### 3.2 Employment type
 
-The `employment_type` column uses a PostgreSQL ENUM named `employment_type_enum`.
+The `employment_type` column uses a PostgreSQL ENUM named `employmenttypeenum`.
 
-Allowed values: `internship`, `full_time`, `part_time`, `contract`, `temporary`.
+Allowed values: `internship`, `full_time`, `part_time`, `coop`.
 
 The field is optional and nullable because the user may not know or may not want to specify the employment type.
 
 ### 3.3 Work mode
 
-The `work_mode` column uses a PostgreSQL ENUM named `work_mode_enum`.
+The `work_mode` column uses a PostgreSQL ENUM named `workmodeenum`.
 
-Allowed values: `onsite`, `remote`, `hybrid`.
+Allowed values: `on_site`, `remote`, `hybrid`.
 
 The field is optional and nullable. It reminds the user of the work arrangement of the job they applied for.
 
@@ -104,11 +104,11 @@ The V1 database has two tables: `users` and `applications`.
 | `id` | Integer, primary key | No | Auto-increment | Uniquely identifies each application so the user can retrieve, update, or delete one specific application, including when applying to the same company more than once. |
 | `company_name` | String | No | None | Identifies the company and supports case-insensitive partial search by company name. |
 | `position` | String | No | None | Identifies the role the user applied for. Searching by position is deferred to a later phase. |
-| `employment_type` | PostgreSQL ENUM (`employment_type_enum`) | Yes | None | Records the kind of opportunity the user is tracking. Allowed values are listed in Section 3.2. |
-| `work_mode` | PostgreSQL ENUM (`work_mode_enum`) | Yes | None | Records whether the job is onsite, remote, or hybrid, helping the user remember the work arrangement. |
-| `status` | PostgreSQL ENUM (`application_status`) | No | `applied` | Records the application's current known stage. The database restricts this field to the allowed values listed in Section 3.1. |
+| `employment_type` | PostgreSQL ENUM (`employmenttypeenum`) | Yes | None | Records the kind of opportunity the user is tracking. Allowed values are listed in Section 3.2. |
+| `work_mode` | PostgreSQL ENUM (`workmodeenum`) | Yes | None | Records whether the job is on-site, remote, or hybrid, helping the user remember the work arrangement. |
+| `status` | PostgreSQL ENUM (`applicationstatusenum`) | No | `applied` | Records the application's current known stage. The database restricts this field to the allowed values listed in Section 3.1. |
 | `user_id` | Integer, foreign key to `users.id` | No | None | Links each application to its owner so users can retrieve and manage only their own applications. |
-| `applied_at` | Date | Yes | None; entered by the user | Records the date the user actually submitted the job application. The user provides this date; it is not generated automatically by the system. Nullable because the user may not remember when they applied. |
+| `applied_at` | DateTime with time zone (stored in UTC) | Yes | None; entered by the user | Records when the user actually submitted the job application. The user provides this date; it is not generated automatically by the system. Nullable because the user may not remember when they applied. |
 | `status_updated_at` | DateTime with time zone | No | Current timestamp (UTC) | Records when the application's status was last changed. |
 
 **Constraints and notes:**

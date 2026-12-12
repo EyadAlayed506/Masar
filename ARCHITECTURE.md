@@ -261,7 +261,7 @@ Client
 5.  If the password is valid, the endpoint calls `create_access_token()`
     from `auth/security.py`.
 6.  The security function generates a signed JWT containing the user's
-    ID (`sub`) and expiration time (`exp`).
+    ID (`user_id`) and expiration time (`exp`).
 7.  The endpoint returns the access token and token type to FastAPI.
 8.  FastAPI serializes the response and sends it to the client.
 
@@ -305,15 +305,15 @@ dependencies.py                 ApplicationUpdate
   v                                  |
 auth/security.py                    |
   |                                  |
-  | decode_access_token()            |
+  | verify_access_token()            |
   | 1. Verify signature              |
   | 2. Check expiration              |
-  | 3. Decode JWT payload             |
+  | 3. Decode JWT payload            |
+  | 4. Extract user ID (user_id)     |
   |                                  |
   v                                  |
 dependencies.py                     |
   |                                  |
-  | Extract user ID (sub)            |
   | Retrieve authenticated user     |
   v                                  |
 PostgreSQL                          |
@@ -381,17 +381,18 @@ from the Authorization header.
 
 **3. Decode and verify the JWT**
 
-`get_current_user()` calls `decode_access_token()` from
+`get_current_user()` calls `verify_access_token()` from
 `auth/security.py`. The function verifies the token signature, checks
-whether it has expired, and decodes the token payload.
+whether it has expired, decodes the token payload, and returns the user
+ID from its `user_id` claim.
 
-If the token is invalid or expired, authentication fails with
-`401 Unauthorized`.
+If the token is invalid or expired, or has no `user_id` claim,
+authentication fails with `401 Unauthorized`.
 
 **4. Retrieve the authenticated user**
 
-After successful token verification, `get_current_user()` extracts the
-user ID from the `sub` claim and retrieves the corresponding user from
+After successful token verification, `get_current_user()` uses the
+returned user ID to retrieve the corresponding user from
 PostgreSQL. If the user does not exist, authentication fails.
 
 **5. Validate the request data**

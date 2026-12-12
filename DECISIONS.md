@@ -62,9 +62,11 @@ This document records the important technical and product decisions made while d
 
 **Decision:** Store application `status`, `employment_type`, and `work_mode` using PostgreSQL ENUM types.
 
-- `application_status`: `applied`, `assessment`, `interview`, `offer`, `rejected`, `withdrawn`
-- `employment_type_enum`: `internship`, `full_time`, `part_time`, `contract`, `temporary`
-- `work_mode_enum`: `onsite`, `remote`, `hybrid`
+- `applicationstatusenum`: `applied`, `assessment`, `interview`, `offer`, `rejected`, `withdrawn`
+- `employmenttypeenum`: `internship`, `full_time`, `part_time`, `coop`
+- `workmodeenum`: `on_site`, `remote`, `hybrid`
+
+The API accepts and returns the lowercase values above. The PostgreSQL types store the Python enum member names (`APPLIED`, `FULL_TIME`, `ON_SITE`, ...), because SQLAlchemy maps a Python `Enum` by member name. The type names are the ones SQLAlchemy derives from the enum classes in `src/applications/enums.py`.
 
 **Reason:** These fields have a defined set of allowed values. ENUM types help prevent unsupported values from being stored in the database.
 
@@ -88,13 +90,13 @@ This document records the important technical and product decisions made while d
 
 ### 3.5 Add `work_mode` as an optional, nullable field
 
-**Decision:** Add `work_mode` with the enum values `onsite`, `remote`, and `hybrid`. It is optional and nullable.
+**Decision:** Add `work_mode` with the enum values `on_site`, `remote`, and `hybrid`. It is optional and nullable.
 
 **Reason:** It reminds the user whether the job they applied for was onsite, remote, or hybrid. The user may not always know the work arrangement, so it should not be required.
 
 ### 3.6 Store the actual application submission date in `applied_at`
 
-**Decision:** `applied_at` is an optional, nullable DATE supplied by the user. It records when the user actually submitted the job application, rather than when the record was created in the tracker. The system never fills it in automatically.
+**Decision:** `applied_at` is an optional, nullable, timezone-aware timestamp stored in UTC, supplied by the user. It records when the user actually submitted the job application, rather than when the record was created in the tracker. The system never fills it in automatically.
 
 **Reason:** The user may enter an application into the tracker after applying. The date should represent the actual application date, not the date the tracker record was created. It is nullable because the user may not remember when they applied, and a missing date should not prevent them from tracking the application. Defaulting to the current date was rejected because it would silently store an incorrect date that cannot be distinguished from a real one.
 
