@@ -3,6 +3,8 @@ services:
   api:
     build: .
     container_name: job_tracker_api
+    # The image runs without --reload (production). Add it back for local dev.
+    command: ["sh", "-c", "alembic upgrade head && uvicorn src.main:app --host 0.0.0.0 --port 8000 --reload"]
     env_file: .env
     environment:
       # Inside Docker, reach Postgres by service name on its internal port.
