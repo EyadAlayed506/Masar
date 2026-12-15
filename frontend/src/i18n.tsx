@@ -5,7 +5,7 @@ export type Lang = "en" | "ar";
 export type Theme = "system" | "light" | "dark";
 
 const en = {
-  appName: "Job Tracker",
+  appName: "Masar",
   // auth
   signIn: "Sign in",
   createAccount: "Create account",
@@ -74,7 +74,7 @@ const en = {
 export type Strings = typeof en;
 
 const ar: Strings = {
-  appName: "متابعة الطلبات",
+  appName: "مسار",
   signIn: "تسجيل الدخول",
   createAccount: "إنشاء حساب",
   fullName: "الاسم الكامل",
