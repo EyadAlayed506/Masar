@@ -16,10 +16,22 @@ select.input { padding-inline-end: var(--space-2); }
 .settings { display: flex; align-items: center; gap: var(--space-1); }
 
 /* ---------- Sign in ---------- */
-.auth-page { min-height: 100dvh; display: grid; grid-template-rows: auto 1fr; }
+.auth-page {
+  --auth-art-strength: 24%; /* how visible the background is */
+  --auth-art-line: color-mix(in srgb, var(--color-text) var(--auth-art-strength), var(--color-bg));
+  --auth-art-fill: color-mix(in srgb, var(--color-text) calc(var(--auth-art-strength) * 0.28), var(--color-bg));
+  position: relative; isolation: isolate; overflow: hidden;
+  min-height: 100dvh; display: grid; grid-template-rows: auto 1fr;
+}
+.auth-art { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+.auth-art-route { fill: none; stroke: var(--auth-art-line); stroke-width: 3; stroke-dasharray: 2 13; stroke-linecap: round; }
+.auth-art-gap { fill: var(--color-bg); }
+.auth-art-logo { fill: var(--auth-art-line); }
+.auth-art-flag { fill: none; stroke: var(--auth-art-line); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.auth-art-flag-cloth { fill: var(--auth-art-fill); }
 .auth-top { display: flex; align-items: center; justify-content: space-between; padding: var(--space-3) var(--space-5); }
 .auth-card {
-  width: 100%; max-width: 24rem; margin: var(--space-7) auto; align-self: start;
+  width: 100%; max-width: 24rem; margin: var(--space-5) auto; align-self: center;
   padding: var(--space-6) var(--space-5);
   background: var(--color-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg);
   display: grid; gap: var(--space-4);
@@ -108,5 +120,5 @@ select.input { padding-inline-end: var(--space-2); }
   .arow-head { display: none; }
   .arow-item > .arow { padding-block: var(--space-2); }
   .arow-detail { padding-inline: var(--space-4); }
-  .auth-card { margin-block: var(--space-4); border-inline: 0; border-radius: 0; }
+  .auth-card { width: calc(100% - var(--space-4) * 2); }
 }

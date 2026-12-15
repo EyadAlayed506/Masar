@@ -1,6 +1,7 @@
 import { useId, useState, type FormEvent } from "react";
 import { api, ApiError } from "../api";
 import { usePrefs } from "../i18n";
+import AuthBackground from "./AuthBackground";
 import Settings from "./Settings";
 
 type Mode = "signIn" | "register";
@@ -42,6 +43,7 @@ export default function AuthScreen({ onSignedIn, sessionExpired }: { onSignedIn:
 
   return (
     <div className="auth-page">
+      <AuthBackground />
       <header className="auth-top">
         <span className="wordmark">{t.appName}</span>
         <Settings />
