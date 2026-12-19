@@ -2,6 +2,7 @@ import { useId, useState, type FormEvent } from "react";
 import { api, ApiError } from "../api";
 import { usePrefs } from "../i18n";
 import AuthBackground from "./AuthBackground";
+import { Pause, Play } from "./Icons";
 import Settings from "./Settings";
 
 type Mode = "signIn" | "register";
@@ -15,6 +16,8 @@ export default function AuthScreen({ onSignedIn, sessionExpired }: { onSignedIn:
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const hintId = useId();
+  // Background movement starts paused for people who ask their device for less motion.
+  const [paused, setPaused] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
 
   const isRegister = mode === "register";
 
@@ -42,11 +45,18 @@ export default function AuthScreen({ onSignedIn, sessionExpired }: { onSignedIn:
   }
 
   return (
-    <div className="auth-page">
-      <AuthBackground />
+    <div className={`auth-page${paused ? " is-paused" : ""}`}>
+      <AuthBackground paused={paused} />
       <header className="auth-top">
         <span className="wordmark">{t.appName}</span>
-        <Settings />
+        <div className="auth-tools">
+          <button type="button" className="icon-btn" aria-pressed={paused}
+            aria-label={paused ? t.playMotion : t.pauseMotion} title={paused ? t.playMotion : t.pauseMotion}
+            onClick={() => setPaused(!paused)}>
+            {paused ? <Play /> : <Pause />}
+          </button>
+          <Settings />
+        </div>
       </header>
       <main className="auth-card">
         <h1>{isRegister ? t.createAccount : t.signIn}</h1>

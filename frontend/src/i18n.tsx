@@ -6,6 +6,8 @@ export type Theme = "system" | "light" | "dark";
 
 const en = {
   appName: "Masar",
+  pauseMotion: "Pause motion",
+  playMotion: "Play motion",
   // auth
   signIn: "Sign in",
   createAccount: "Create account",
@@ -75,6 +77,8 @@ export type Strings = typeof en;
 
 const ar: Strings = {
   appName: "مسار",
+  pauseMotion: "إيقاف الحركة",
+  playMotion: "تشغيل الحركة",
   signIn: "تسجيل الدخول",
   createAccount: "إنشاء حساب",
   fullName: "الاسم الكامل",

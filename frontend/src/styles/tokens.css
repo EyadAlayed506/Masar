@@ -53,6 +53,15 @@
   --status-withdrawn-fg:  light-dark(#4D5562, #B4BBC6);
   --status-withdrawn-bg:  light-dark(#ECEEF1, #262B34);
 
+  /* ---------- Sign-in background (golf hole at the end of the route) ---------- */
+  --golf-turf:       light-dark(#DCEFD8, #183424);
+  --golf-turf-inner: light-dark(#CBE7C5, #1D3F2B);
+  --golf-cup:        light-dark(#21352A, #06100A);
+  --golf-flag:       light-dark(#2E8B4E, #3FA866); /* the Offer flag */
+  --golf-glow:       light-dark(#2E8B4E, #4CC27A); /* its breathing glow and the ripple */
+  --golf-pole:       light-dark(#7D8695, #C2C8D2);
+  --golf-ball-edge:  light-dark(#B7BDC7, #5E6675);
+
   /* ---------- Elevation (overlays only: menus, dialogs, toasts) ---------- */
   --shadow-overlay: 0 8px 24px light-dark(rgb(16 20 28 / 0.16), rgb(0 0 0 / 0.5));
 

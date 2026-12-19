@@ -17,18 +17,81 @@ select.input { padding-inline-end: var(--space-2); }
 
 /* ---------- Sign in ---------- */
 .auth-page {
-  --auth-art-strength: 24%; /* how visible the background is */
-  --auth-art-line: color-mix(in srgb, var(--color-text) var(--auth-art-strength), var(--color-bg));
-  --auth-art-fill: color-mix(in srgb, var(--color-text) calc(var(--auth-art-strength) * 0.28), var(--color-bg));
+  /* How the background looks; chosen with the sign-in demo */
+  --auth-art-strength: 24;  /* logo visibility */
+  --auth-tag-strength: 80%; /* status label visibility */
+  --auth-glow: 35;          /* how bright each logo's glow gets */
+  --auth-breath: 5s;        /* one breath, in and out */
+  --auth-flow: 1.87s;       /* how fast the dots on the route move */
+  /* 1 on the dark page, 0 on the light one */
+  --auth-dark: 0;
+  --auth-art-line: color-mix(in srgb, var(--color-text) calc(var(--auth-art-strength) * 1%), var(--color-bg));
   position: relative; isolation: isolate; overflow: hidden;
   min-height: 100dvh; display: grid; grid-template-rows: auto 1fr;
 }
+:root[data-theme="dark"] .auth-page { --auth-dark: 1; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .auth-page { --auth-dark: 1; } }
+
 .auth-art { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
-.auth-art-route { fill: none; stroke: var(--auth-art-line); stroke-width: 3; stroke-dasharray: 2 13; stroke-linecap: round; }
+.auth-art-route { fill: none; stroke: var(--auth-art-line); stroke-width: 3; stroke-dasharray: 2 13; stroke-linecap: round; animation: auth-flow var(--auth-flow) linear infinite; }
+@keyframes auth-flow { to { stroke-dashoffset: -15; } }
 .auth-art-gap { fill: var(--color-bg); }
-.auth-art-logo { fill: var(--auth-art-line); }
-.auth-art-flag { fill: none; stroke: var(--auth-art-line); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.auth-art-flag-cloth { fill: var(--auth-art-fill); }
+
+/* Logos breathe: --pulse goes 0 -> 1 -> 0 once per breath, and each logo's glow (in its own colour) follows it. */
+@property --pulse { syntax: "<number>"; inherits: false; initial-value: 0; }
+@keyframes auth-pulse { 0%, 100% { --pulse: 0; } 50% { --pulse: 1; } }
+.auth-art-logo {
+  --boost: calc(1 + var(--auth-dark) * 0.8); /* the dark page needs a stronger glow to show */
+  opacity: calc(min(100, var(--auth-art-strength) * 1.5) * (0.75 + var(--pulse) * 0.5) * 1%);
+  /* Logos too dark for the dark page are lightened there: invert(0) does nothing on the light page. */
+  --flip: invert(0);
+  filter: var(--flip) drop-shadow(0 0 calc(6px + var(--pulse) * 14px * var(--boost)) color-mix(in srgb, var(--c) calc(min(100, var(--pulse) * var(--auth-glow) * var(--boost) * 1.2) * 1%), transparent));
+  animation: auth-pulse var(--auth-breath) ease-in-out infinite;
+}
+.auth-art-logo.is-flip { --flip: invert(var(--auth-dark)) hue-rotate(calc(var(--auth-dark) * 180deg)); }
+.auth-art-logo.only-dark { display: none; }
+:root[data-theme="dark"] .auth-art-logo.only-light { display: none; }
+:root[data-theme="dark"] .auth-art-logo.only-dark { display: inline; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .auth-art-logo.only-light { display: none; }
+  :root:not([data-theme="light"]) .auth-art-logo.only-dark { display: inline; }
+}
+
+/* Status labels, in the same colours as the status chips */
+.auth-art-tag { opacity: var(--auth-tag-strength); }
+.auth-art-tag text { font-size: 12px; font-weight: var(--weight-medium); text-anchor: middle; dominant-baseline: central; }
+.auth-art-tag[data-status="applied"]    { --fg: var(--status-applied-fg);    --bg: var(--status-applied-bg); }
+.auth-art-tag[data-status="assessment"] { --fg: var(--status-assessment-fg); --bg: var(--status-assessment-bg); }
+.auth-art-tag[data-status="interview"]  { --fg: var(--status-interview-fg);  --bg: var(--status-interview-bg); }
+.auth-art-tag[data-status="rejected"]   { --fg: var(--status-rejected-fg);   --bg: var(--status-rejected-bg); }
+.auth-art-tag[data-status="withdrawn"]  { --fg: var(--status-withdrawn-fg);  --bg: var(--status-withdrawn-bg); }
+.auth-art-tag rect { fill: var(--bg); }
+.auth-art-tag text { fill: var(--fg); }
+
+/* The goal: a golf hole whose flag says Offer, always at full strength and breathing on its own */
+.auth-art-green {
+  filter: drop-shadow(0 0 calc(2px + var(--pulse) * 8px) color-mix(in srgb, var(--golf-glow) calc(min(100, 35 + var(--pulse) * 55 * (1 + var(--auth-dark) * 0.5)) * 1%), transparent))
+          drop-shadow(0 0 calc(var(--pulse) * 26px) color-mix(in srgb, var(--golf-glow) calc(min(100, var(--pulse) * 50 * (1 + var(--auth-dark) * 0.5)) * 1%), transparent));
+  animation: auth-pulse var(--auth-breath) ease-in-out infinite;
+}
+.auth-art-turf { fill: var(--golf-turf); }
+.auth-art-turf-inner { fill: var(--golf-turf-inner); }
+.auth-art-cup { fill: var(--golf-cup); }
+.auth-art-ripple { fill: none; stroke: var(--golf-glow); stroke-width: 1.5; }
+.auth-art-pole { stroke: var(--golf-pole); stroke-width: 3; stroke-linecap: round; }
+.auth-art-pole-top { fill: var(--golf-pole); }
+.auth-art-cloth { fill: var(--golf-flag); }
+.auth-art-offer { fill: #FFFFFF; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+.auth-art-ball-body { fill: url(#auth-ball); stroke: var(--golf-ball-edge); stroke-width: 0.8; }
+.auth-art-ball-shine { fill: #FFFFFF; opacity: 0.9; }
+.auth-art-ball-shadow { fill: #000000; opacity: calc(0.14 + var(--auth-dark) * 0.26); }
+
+/* Pause button: everything stands still. It starts pressed when the device asks for less motion. */
+.auth-page.is-paused .auth-art, .auth-page.is-paused .auth-art * { animation-play-state: paused; }
+
+/* The buttons stay on the left, in the same order, in English and Arabic; the name sits on the right. */
+.auth-top { direction: ltr; }
+.auth-tools { order: -1; display: flex; align-items: center; gap: var(--space-1); }
 .auth-top { display: flex; align-items: center; justify-content: space-between; padding: var(--space-3) var(--space-5); }
 .auth-card {
   width: 100%; max-width: 24rem; margin: var(--space-5) auto; align-self: center;
